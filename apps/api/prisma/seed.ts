@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import sharp from 'sharp';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Prisma } from '@prisma/client';
+import { Pool } from 'pg';
 import { getEnv } from '../src/common/env';
 import { LocalDiskStorageService } from '../src/storage/local-disk.storage';
 
@@ -80,7 +82,9 @@ async function generateSamplePhotos(
 
 async function main() {
   const env = getEnv();
-  const prisma = new PrismaClient();
+  const pool = new Pool({ connectionString: env.DATABASE_URL });
+  const adapter = new PrismaPg(pool);
+  const prisma = new PrismaClient({ adapter });
   const storage = new LocalDiskStorageService();
 
   try {
@@ -233,6 +237,7 @@ async function main() {
     console.log(`Done! Total messages in stress-test chat: ${stats._count.id}`);
   } finally {
     await prisma.$disconnect();
+    await pool.end();
   }
 }
 
