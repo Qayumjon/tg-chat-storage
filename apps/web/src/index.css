@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-foreground: var(--fg);
+  --color-muted-foreground: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-bubble-in: var(--bubble-in);
+  --color-bubble-bot: var(--bubble-bot);
+  --color-chat-canvas: var(--chat-canvas);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+}
+
+:root {
+  --bg: #eef2f6;
+  --chat-canvas: #dce6ef;
+  --surface: #ffffff;
+  --surface-elevated: #f5f8fb;
+  --border: #d4dee8;
+  --fg: #152230;
+  --fg-muted: #607285;
+  --accent: #2481cc;
+  --accent-hover: #1d6fb0;
+  --accent-soft: rgba(36, 129, 204, 0.12);
+  --bubble-in: #ffffff;
+  --bubble-bot: #f0f6fc;
+  --danger: #d93848;
+  --success: #20935d;
+}
+
+.dark {
+  --bg: #0e1621;
+  --chat-canvas: #0e1621;
+  --surface: #17212b;
+  --surface-elevated: #1e2c3a;
+  --border: #242f3d;
+  --fg: #f3f6f9;
+  --fg-muted: #7f91a4;
+  --accent: #5288c1;
+  --accent-hover: #649bd4;
+  --accent-soft: rgba(82, 136, 193, 0.18);
+  --bubble-in: #182533;
+  --bubble-bot: #1f3042;
+  --danger: #ef6161;
+  --success: #45b87f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+.chat-canvas-pattern {
+  background-color: var(--chat-canvas);
+  background-image: radial-gradient(color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@keyframes msg-highlight {
+  0% {
+    background-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-msg-highlight {
+  animation: msg-highlight 2s ease-out;
+}

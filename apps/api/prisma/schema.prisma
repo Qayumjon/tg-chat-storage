@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  chats      Chat[]
+  senders    Sender[]
+  mediaBlobs MediaBlob[]
+  importJobs ImportJob[]
+
+  @@map("users")
+}
+
+model Chat {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  telegramChatId BigInt    @map("telegram_chat_id")
+  type           String // bot_chat | personal_chat | private_group | private_supergroup | public_supergroup | ...
+  title          String
+  source         String    @default("export") // export | bot | mtproto
+  lastMessageAt  DateTime? @map("last_message_at") @db.Timestamptz
+  messageCount   Int       @default(0) @map("message_count")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages   Message[]
+  importJobs ImportJob[]
+
+  @@unique([userId, telegramChatId])
+  @@index([userId, lastMessageAt(sort: Desc)])
+  @@map("chats")
+}
+
+model Sender {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  telegramSenderId String   @map("telegram_sender_id") // "user123456" | "channel987654"
+  displayName      String   @map("display_name")
+  username         String?
+  isBot            Boolean  @default(false) @map("is_bot")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userId, telegramSenderId])
+  @@map("senders")
+}
+
+model Message {
+  id             String    @id @default(uuid()) @db.Uuid
+  chatId         String    @map("chat_id") @db.Uuid
+  telegramMsgId  BigInt    @map("telegram_msg_id")
+  msgType        String    @default("message") @map("msg_type") // message | service
+  serviceAction  String?   @map("service_action")
+  senderId       String?   @map("sender_id") @db.Uuid
+  replyToMsgId   BigInt?   @map("reply_to_msg_id")
+  forwardedFrom  String?   @map("forwarded_from")
+  sentAt         DateTime  @map("sent_at") @db.Timestamptz
+  editedAt       DateTime? @map("edited_at") @db.Timestamptz
+  plainText      String    @default("") @map("plain_text")
+  textEntities   Json?     @map("text_entities") // [{ type, text, href? }]
+  inlineButtons  Json?     @map("inline_buttons") // [[{ type, text, data }]]
+  searchTextNorm String    @default("") @map("search_text_norm")
+  rawJson        Json      @map("raw_json")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  chat        Chat                @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender      Sender?             @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  attachments MessageAttachment[]
+
+  @@unique([chatId, telegramMsgId])
+  @@index([chatId, sentAt(sort: Desc), telegramMsgId(sort: Desc)])
+  @@index([chatId, replyToMsgId])
+  @@map("messages")
+}
+
+model MediaBlob {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  storageKey   String   @unique @map("storage_key") // UUID asosida, to'liq disk yo'li emas
+  thumbnailKey String?  @map("thumbnail_key")
+  mimeType     String   @map("mime_type")
+  sizeBytes    BigInt   @map("size_bytes")
+  width        Int?
+  height       Int?
+  durationSec  Int?     @map("duration_sec")
+  sha256Hash   String?  @map("sha256_hash") // V1 per-user deduplikatsiya uchun
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attachments MessageAttachment[]
+
+  @@index([userId])
+  @@map("media_blobs")
+}
+
+model MessageAttachment {
+  id               String   @id @default(uuid()) @db.Uuid
+  messageId        String   @map("message_id") @db.Uuid
+  blobId           String?  @map("blob_id") @db.Uuid
+  position         Int      @default(0)
+  mediaType        String   @map("media_type") // photo | video_file | animation | voice_message | audio_file | sticker | file
+  originalFilename String?  @map("original_filename")
+  exportPath       String?  @map("export_path")
+  isMissing        Boolean  @default(false) @map("is_missing")
+  width            Int?
+  height           Int?
+  durationSec      Int?     @map("duration_sec")
+  expectedSize     BigInt?  @map("expected_size")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  message Message    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  blob    MediaBlob? @relation(fields: [blobId], references: [id], onDelete: SetNull)
+
+  @@unique([messageId, position])
+  @@index([blobId])
+  @@map("message_attachments")
+}
+
+model ImportJob {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  chatId         String?   @map("chat_id") @db.Uuid
+  status         String    @default("queued") // queued | parsing | done | failed
+  originalName   String?   @map("original_name")
+  processedCount Int       @default(0) @map("processed_count")
+  skippedCount   Int       @default(0) @map("skipped_count")
+  totalCount     Int?      @map("total_count")
+  errorLog       String?   @map("error_log")
+  startedAt      DateTime? @map("started_at") @db.Timestamptz
+  finishedAt     DateTime? @map("finished_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chat Chat? @relation(fields: [chatId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("import_jobs")
+}
