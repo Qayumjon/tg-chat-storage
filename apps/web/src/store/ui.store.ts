@@ -5,10 +5,13 @@ export type ThemeMode = 'dark' | 'light';
 interface UiState {
   theme: ThemeMode;
   sidebarOpen: boolean;
+  infoPanelOpen: boolean;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   setSidebarOpen: (open: boolean) => void;
   toggleSidebar: () => void;
+  setInfoPanelOpen: (open: boolean) => void;
+  toggleInfoPanel: () => void;
 }
 
 function getInitialTheme(): ThemeMode {
@@ -29,6 +32,7 @@ applyTheme(initialTheme);
 export const useUiStore = create<UiState>((set) => ({
   theme: initialTheme,
   sidebarOpen: true,
+  infoPanelOpen: false,
   setTheme: (theme) => {
     applyTheme(theme);
     set({ theme });
@@ -41,4 +45,6 @@ export const useUiStore = create<UiState>((set) => ({
     }),
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+  setInfoPanelOpen: (infoPanelOpen) => set({ infoPanelOpen }),
+  toggleInfoPanel: () => set((s) => ({ infoPanelOpen: !s.infoPanelOpen })),
 }));

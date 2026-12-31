@@ -2,6 +2,7 @@ import type {
   AuthUser,
   ChatDetailDto,
   ChatDto,
+  ChatMediaItemDto,
   ImportJobDto,
   MessagesPageDto,
 } from './types';
@@ -52,6 +53,15 @@ export const api = {
   chats: {
     list: () => request<ChatDto[]>('/api/chats'),
     get: (id: string) => request<ChatDetailDto>(`/api/chats/${id}`),
+    media: (id: string, params: { kind?: string; limit?: number } = {}) => {
+      const sp = new URLSearchParams();
+      if (params.kind) sp.set('kind', params.kind);
+      if (params.limit) sp.set('limit', String(params.limit));
+      const qs = sp.toString();
+      return request<{ items: ChatMediaItemDto[]; totalCount: number }>(
+        `/api/chats/${id}/media${qs ? `?${qs}` : ''}`,
+      );
+    },
     remove: (id: string) =>
       request<{ ok: true }>(`/api/chats/${id}`, { method: 'DELETE' }),
     messages: (

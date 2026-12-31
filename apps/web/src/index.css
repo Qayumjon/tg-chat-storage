@@ -1,8 +1,10 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
   --color-surface-elevated: var(--surface-elevated);
   --color-border: var(--border);
   --color-foreground: var(--fg);
@@ -10,45 +12,89 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-chat-active: var(--chat-active);
   --color-bubble-in: var(--bubble-in);
   --color-bubble-bot: var(--bubble-bot);
-  --color-chat-canvas: var(--chat-canvas);
+  --color-pill-bg: var(--pill-bg);
+  --color-pill-fg: var(--pill-fg);
+  --color-inline-btn: var(--inline-btn);
+  --color-inline-btn-hover: var(--inline-btn-hover);
+  --color-inline-btn-fg: var(--inline-btn-fg);
   --color-danger: var(--danger);
   --color-success: var(--success);
 }
 
 :root {
-  --bg: #eef2f6;
-  --chat-canvas: #dce6ef;
+  /* Authentic Telegram Desktop Day */
+  --bg: #d4e0e9;
   --surface: #ffffff;
-  --surface-elevated: #f5f8fb;
-  --border: #d4dee8;
-  --fg: #152230;
-  --fg-muted: #607285;
-  --accent: #2481cc;
-  --accent-hover: #1d6fb0;
-  --accent-soft: rgba(36, 129, 204, 0.12);
+  --surface-hover: #f1f4f7;
+  --surface-elevated: #f1f5f9;
+  --border: #dfe5ea;
+  --fg: #141c24;
+  --fg-muted: #707984;
+  --accent: #3390ec;
+  --accent-hover: #2980d6;
+  --accent-soft: rgba(51, 144, 236, 0.12);
+  --chat-active: #3390ec;
   --bubble-in: #ffffff;
-  --bubble-bot: #f0f6fc;
-  --danger: #d93848;
-  --success: #20935d;
+  --bubble-bot: #f7fbff;
+  --bubble-shadow: 0 1px 2px rgba(16, 35, 47, 0.12);
+  --pill-bg: rgba(58, 90, 68, 0.48);
+  --pill-fg: #ffffff;
+  --inline-btn: rgba(45, 74, 55, 0.56);
+  --inline-btn-hover: rgba(45, 74, 55, 0.72);
+  --inline-btn-fg: #ffffff;
+  --danger: #df3f40;
+  --success: #2fa85e;
+  /* Official Telegram Classic Day lush green/lime/teal wallpaper */
+  --wallpaper-base: #9cc69d;
+  --wallpaper-grad:
+    radial-gradient(at 12% 18%, #dbebbc 0px, transparent 58%),
+    radial-gradient(at 88% 12%, #a5cfa2 0px, transparent 55%),
+    radial-gradient(at 82% 86%, #d9e7b1 0px, transparent 58%),
+    radial-gradient(at 18% 84%, #7db89c 0px, transparent 60%),
+    linear-gradient(135deg, #bddba5 0%, #86be99 52%, #b5d8a8 100%);
+  --wallpaper-pattern-fill: linear-gradient(135deg, #4b7d59 0%, #3d6d5b 50%, #5c8a52 100%);
+  --wallpaper-pattern-opacity: 0.24;
+  --scrollbar-thumb: rgba(112, 121, 132, 0.35);
+  --scrollbar-thumb-hover: rgba(112, 121, 132, 0.55);
 }
 
 .dark {
+  /* Authentic Telegram Desktop Night */
   --bg: #0e1621;
-  --chat-canvas: #0e1621;
   --surface: #17212b;
-  --surface-elevated: #1e2c3a;
-  --border: #242f3d;
-  --fg: #f3f6f9;
+  --surface-hover: #202b36;
+  --surface-elevated: #242f3d;
+  --border: #0e1621;
+  --fg: #f5f5f5;
   --fg-muted: #7f91a4;
-  --accent: #5288c1;
-  --accent-hover: #649bd4;
-  --accent-soft: rgba(82, 136, 193, 0.18);
+  --accent: #6ab3f3;
+  --accent-hover: #82c1f7;
+  --accent-soft: rgba(106, 179, 243, 0.14);
+  --chat-active: #2b5278;
   --bubble-in: #182533;
-  --bubble-bot: #1f3042;
-  --danger: #ef6161;
-  --success: #45b87f;
+  --bubble-bot: #1b2b3d;
+  --bubble-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --pill-bg: rgba(14, 22, 33, 0.68);
+  --pill-fg: #e8eef5;
+  --inline-btn: rgba(24, 37, 51, 0.78);
+  --inline-btn-hover: rgba(34, 52, 72, 0.9);
+  --inline-btn-fg: #f5f5f5;
+  --danger: #ec6262;
+  --success: #4dcd7d;
+  /* Official Telegram Desktop Night dark canvas + soft gradient-masked doodles */
+  --wallpaper-base: #0e1621;
+  --wallpaper-grad:
+    radial-gradient(at 15% 18%, rgba(26, 46, 70, 0.62) 0px, transparent 58%),
+    radial-gradient(at 86% 20%, rgba(24, 52, 70, 0.5) 0px, transparent 55%),
+    radial-gradient(at 22% 85%, rgba(28, 42, 68, 0.55) 0px, transparent 55%),
+    radial-gradient(at 80% 82%, rgba(34, 44, 72, 0.5) 0px, transparent 60%);
+  --wallpaper-pattern-fill: linear-gradient(135deg, #5da0d6 0%, #7d73cc 36%, #4eb0a8 70%, #8e78c8 100%);
+  --wallpaper-pattern-opacity: 0.14;
+  --scrollbar-thumb: rgba(127, 145, 164, 0.28);
+  --scrollbar-thumb-hover: rgba(127, 145, 164, 0.48);
 }
 
 * {
@@ -60,18 +106,69 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.chat-canvas-pattern {
-  background-color: var(--chat-canvas);
-  background-image: radial-gradient(color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* Telegram-like subtle slim scrollbars */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-@keyframes msg-highlight {
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Authentic subtle geometric/chat doodle Telegram wallpaper */
+.tg-wallpaper {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--wallpaper-base);
+  background-image: var(--wallpaper-grad);
+}
+
+.tg-wallpaper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wallpaper-pattern-fill);
+  opacity: var(--wallpaper-pattern-opacity);
+  -webkit-mask-image: url("/tg-pattern.svg");
+  -webkit-mask-repeat: repeat;
+  -webkit-mask-size: 460px 460px;
+  mask-image: url("/tg-pattern.svg");
+  mask-repeat: repeat;
+  mask-size: 460px 460px;
+}
+
+.tg-bubble-shadow {
+  box-shadow: var(--bubble-shadow);
+}
+
+.tg-pill {
+  background-color: var(--pill-bg);
+  color: var(--pill-fg);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes tg-msg-flash {
   0% {
-    background-color: color-mix(in srgb, var(--accent) 34%, transparent);
+    background-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  70% {
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
   }
   100% {
     background-color: transparent;
@@ -79,5 +176,5 @@ body,
 }
 
 .animate-msg-highlight {
-  animation: msg-highlight 2s ease-out;
+  animation: tg-msg-flash 2.2s ease-out;
 }

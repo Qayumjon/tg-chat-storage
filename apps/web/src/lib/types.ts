@@ -94,6 +94,20 @@ export interface MessagesPageDto {
   anchorTelegramMsgId: string | null;
 }
 
+export interface ChatMediaItemDto {
+  attachmentId: string;
+  telegramMsgId: string;
+  sentAt: string;
+  blobId: string;
+  mediaType: string;
+  originalFilename: string | null;
+  width: number | null;
+  height: number | null;
+  durationSec: number | null;
+  mimeType: string | null;
+  hasThumbnail: boolean;
+}
+
 export interface ImportJobDto {
   id: string;
   chatId: string | null;

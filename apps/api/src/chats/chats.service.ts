@@ -23,6 +23,20 @@ export interface MessagesPageDto {
   anchorTelegramMsgId: string | null;
 }
 
+export interface ChatMediaItemDto {
+  attachmentId: string;
+  telegramMsgId: string;
+  sentAt: string;
+  blobId: string;
+  mediaType: string;
+  originalFilename: string | null;
+  width: number | null;
+  height: number | null;
+  durationSec: number | null;
+  mimeType: string | null;
+  hasThumbnail: boolean;
+}
+
 export interface GetMessagesParams {
   limit?: number;
   beforeSentAt?: string;
@@ -106,6 +120,87 @@ export class ChatsService {
       ...this.toChatDto(chat),
       firstMessageAt: bounds._min.sentAt ? bounds._min.sentAt.toISOString() : null,
       latestMessageAt: bounds._max.sentAt ? bounds._max.sentAt.toISOString() : null,
+    };
+  }
+
+  async getChatMedia(
+    userId: string,
+    chatId: string,
+    params: { kind?: string; limit?: number } = {},
+  ): Promise<{ items: ChatMediaItemDto[]; totalCount: number }> {
+    const chat = await this.prisma.chat.findFirst({
+      where: { id: chatId, userId },
+      select: { id: true },
+    });
+    if (!chat) {
+      throw new NotFoundException('Chat topilmadi');
+    }
+
+    const limit = Math.min(Math.max(Number(params.limit) || 60, 12), 120);
+    const kind = params.kind ?? 'all';
+    const mediaTypeFilter =
+      kind === 'photo'
+        ? { in: ['photo'] }
+        : kind === 'video'
+          ? { in: ['video_file', 'animation'] }
+          : kind === 'other'
+            ? { notIn: ['photo', 'video_file', 'animation'] }
+            : undefined;
+
+    const where: Prisma.MessageAttachmentWhereInput = {
+      message: { chatId: chat.id },
+      blobId: { not: null },
+      isMissing: false,
+      ...(mediaTypeFilter ? { mediaType: mediaTypeFilter } : {}),
+    };
+
+    const [totalCount, rows] = await Promise.all([
+      this.prisma.messageAttachment.count({ where }),
+      this.prisma.messageAttachment.findMany({
+        where,
+        take: limit,
+        orderBy: [{ message: { sentAt: 'desc' } }, { position: 'asc' }],
+        select: {
+          id: true,
+          blobId: true,
+          mediaType: true,
+          originalFilename: true,
+          width: true,
+          height: true,
+          durationSec: true,
+          message: {
+            select: {
+              telegramMsgId: true,
+              sentAt: true,
+            },
+          },
+          blob: {
+            select: {
+              mimeType: true,
+              thumbnailKey: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      totalCount,
+      items: rows
+        .filter((r): r is typeof r & { blobId: string } => r.blobId !== null)
+        .map((r) => ({
+          attachmentId: r.id,
+          telegramMsgId: r.message.telegramMsgId.toString(),
+          sentAt: r.message.sentAt.toISOString(),
+          blobId: r.blobId,
+          mediaType: r.mediaType,
+          originalFilename: r.originalFilename,
+          width: r.width,
+          height: r.height,
+          durationSec: r.durationSec,
+          mimeType: r.blob?.mimeType ?? null,
+          hasThumbnail: Boolean(r.blob?.thumbnailKey),
+        })),
     };
   }
 

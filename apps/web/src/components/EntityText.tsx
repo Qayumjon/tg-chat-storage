@@ -11,7 +11,7 @@ function SpoilerSpan({ text }: { text: string }) {
       className={
         revealed
           ? 'rounded px-0.5 transition-colors bg-accent-soft/60 cursor-pointer'
-          : 'rounded px-0.5 bg-muted-foreground/50 text-transparent blur-[3px] select-none cursor-pointer transition-all'
+          : 'rounded px-0.5 bg-muted-foreground/45 text-transparent blur-[3px] select-none cursor-pointer transition-all'
       }
     >
       {text}
@@ -68,7 +68,7 @@ export function EntityText({
             return (
               <code
                 key={key}
-                className="rounded bg-black/20 px-1 py-0.5 font-mono text-[0.9em] text-accent"
+                className="rounded bg-black/8 px-1 py-0.5 font-mono text-[0.88em] text-accent dark:bg-black/30"
               >
                 {text}
               </code>
@@ -77,7 +77,7 @@ export function EntityText({
             return (
               <pre
                 key={key}
-                className="my-1 overflow-x-auto rounded-lg bg-black/25 p-2.5 font-mono text-xs leading-relaxed"
+                className="my-1.5 overflow-x-auto rounded-lg bg-black/6 p-2.5 font-mono text-[12.5px] leading-relaxed dark:bg-black/35"
               >
                 <code>{text}</code>
               </pre>
@@ -119,7 +119,7 @@ export function EntityText({
           case 'hashtag':
           case 'cashtag':
             return (
-              <span key={key} className="text-accent/90">
+              <span key={key} className="text-accent">
                 {text}
               </span>
             );

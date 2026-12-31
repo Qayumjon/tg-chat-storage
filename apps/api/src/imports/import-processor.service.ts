@@ -156,31 +156,61 @@ export class ImportProcessorService {
             const msgIdMap = new Map(dbMsgs.map((m) => [m.telegramMsgId.toString(), m.id]));
 
             const attachmentRows: Prisma.MessageAttachmentCreateManyInput[] = [];
+            const existingAtts = await this.prisma.messageAttachment.findMany({
+              where: { messageId: { in: Array.from(msgIdMap.values()) } },
+              select: { id: true, messageId: true, position: true, blobId: true, isMissing: true },
+            });
+            const existingAttMap = new Map(
+              existingAtts.map((a) => [`${a.messageId}:${a.position}`, a]),
+            );
+
             for (const m of batch) {
               if (m.attachments.length === 0) continue;
               const messageId = msgIdMap.get(m.telegramMsgId.toString());
               if (!messageId) continue;
 
               for (const att of m.attachments) {
+                const existing = existingAttMap.get(`${messageId}:${att.position}`);
+                // Skip already-resolved attachments on re-import
+                if (existing && existing.blobId !== null && !existing.isMissing) {
+                  continue;
+                }
+
                 const resolved = await this.storeAttachment(
                   userId,
                   att,
                   openMediaStream,
                   blobCache,
                 );
-                attachmentRows.push({
-                  messageId,
-                  blobId: resolved.blobId,
-                  position: att.position,
-                  mediaType: att.mediaType,
-                  originalFilename: att.originalFilename,
-                  exportPath: att.exportPath,
-                  isMissing: resolved.isMissing,
-                  width: resolved.width,
-                  height: resolved.height,
-                  durationSec: att.durationSec,
-                  expectedSize: att.expectedSize,
-                });
+
+                if (existing) {
+                  // Backfill previously missing media when a full ZIP is uploaded later
+                  if (resolved.blobId && !resolved.isMissing) {
+                    await this.prisma.messageAttachment.update({
+                      where: { id: existing.id },
+                      data: {
+                        blobId: resolved.blobId,
+                        isMissing: false,
+                        width: resolved.width,
+                        height: resolved.height,
+                      },
+                    });
+                  }
+                } else {
+                  attachmentRows.push({
+                    messageId,
+                    blobId: resolved.blobId,
+                    position: att.position,
+                    mediaType: att.mediaType,
+                    originalFilename: att.originalFilename,
+                    exportPath: att.exportPath,
+                    isMissing: resolved.isMissing,
+                    width: resolved.width,
+                    height: resolved.height,
+                    durationSec: att.durationSec,
+                    expectedSize: att.expectedSize,
+                  });
+                }
               }
             }
 
